@@ -2,7 +2,7 @@
 import './style.css';
 import { chargerFile } from './api.js';
 import { afficherFile } from './affichage.js';
-import { formaterPoids, totalKilos } from './reparations.js';
+import { formaterPoids, totalKilos } from './reparations';
 
 const LIBELLES: Record<string, string> = {
     electromenager: 'Petit électroménager',
@@ -31,8 +31,8 @@ const actualiser = async () => {
     zoneEtat.textContent = 'Chargement de la file…';
 
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- api.js n'est pas encore migré (fiche 6)
-    const file: { statut: { type: string } }[] =
-        await chargerFile(atelier);
+   const file: { statut: { type: string; poidsKg?: number } }[] =
+    await chargerFile(atelier);
 
     afficherFile(liste, file);
 
@@ -48,7 +48,7 @@ const actualiser = async () => {
         ' personne(s) attendent.';
 
     zoneBilan.textContent =
-        'Kilos évités : ' + formaterPoids(totalKilos(file));
+        'Kilos évités : ' + formaterPoids(totalKilos(file.map((o) => o.statut.poidsKg)));
 };
 
 choixAtelier.addEventListener('change', () => {
