@@ -2,13 +2,13 @@
 import './style.css';
 import { chargerFile } from './api.js';
 import { afficherFile } from './affichage.js';
-import { formaterPoids, totalKilos } from './reparations';
-
-const LIBELLES: Record<string, string> = {
-    electromenager: 'Petit électroménager',
-    textiles: 'Vêtements et textiles',
-    velos: 'Vélos',
-};
+import type { ObjetDepose } from './reparations';
+import {
+    LIBELLES_ATELIERS,
+    formaterPoids,
+    poidsDe,
+    totalKilos
+} from './reparations';
 
 const choixAtelier = document.querySelector('#atelier');
 const liste = document.querySelector('#file');
@@ -25,14 +25,21 @@ if (
 }
 
 // Fonction fléchée déclarée après la vérification
-const actualiser = async () => {
+const actualiser = async (): Promise<void> => {
     const atelier = choixAtelier.value;
+
+    if (
+        atelier !== 'electromenager' &&
+        atelier !== 'textiles' &&
+        atelier !== 'velos'
+    ) {
+        return;
+    }
 
     zoneEtat.textContent = 'Chargement de la file…';
 
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- api.js n'est pas encore migré (fiche 6)
-   const file: { statut: { type: string; poidsKg?: number } }[] =
-    await chargerFile(atelier);
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- api.js pas encore migré
+    const file: ObjetDepose[] = await chargerFile(atelier);
 
     afficherFile(liste, file);
 
@@ -41,14 +48,10 @@ const actualiser = async () => {
     ).length;
 
     zoneEtat.textContent =
-        "File d'attente – " +
-        (LIBELLES[atelier] ?? atelier) +
-        ' : ' +
-        attendent +
-        ' personne(s) attendent.';
+        `File d'attente – ${LIBELLES_ATELIERS[atelier]} : ${attendent} personne(s) attendent.`;
 
     zoneBilan.textContent =
-        'Kilos évités : ' + formaterPoids(totalKilos(file.map((o) => o.statut.poidsKg)));
+        'Kilos évités : ' + formaterPoids(totalKilos(file.map(poidsDe)));
 };
 
 choixAtelier.addEventListener('change', () => {

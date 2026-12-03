@@ -1,11 +1,12 @@
 // Affichage de la file d'attente (version JavaScript de départ).
+import type { ObjetDepose } from './reparations';
 import { libelleStatut, minutesEntre } from './reparations.js';
 
 // L'heure de l'atelier (figée, comme dans l'API locale).
 export const HEURE_ATELIER = '15:40';
 
 // Une carte de la file : numéro, objet, visiteur, panne, statut.
-export function creerCarte(objet) {
+export function creerCarte(objet: ObjetDepose): HTMLLIElement{
     const carte = document.createElement('li');
     carte.className = 'carte';
     carte.dataset.numero = objet.numero;
@@ -43,6 +44,9 @@ export function creerCarte(objet) {
 }
 
 // Reconstruit la liste à partir des données.
-export function afficherFile(liste, objets) {
+export function afficherFile(
+    liste: Element,
+    objets: readonly ObjetDepose[]
+): void {
     liste.replaceChildren(...objets.map(creerCarte));
 }

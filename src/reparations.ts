@@ -1,4 +1,38 @@
 // Fonctions du module des réparations (version JavaScript de départ).
+export type Atelier = 'electromenager' | 'textiles' | 'velos';
+
+export const LIBELLES_ATELIERS = {
+    electromenager: 'Petit électroménager',
+    textiles: 'Vêtements et textiles',
+    velos: 'Vélos',
+} as const satisfies Record<Atelier, string>;
+
+export const LETTRES= {
+    electromenager: 'E',
+    textiles: 'T',
+    velos: 'V'
+}as const satisfies Record<Atelier, string>;
+
+export type Conseil = 'dechetterie' | 'recyclerie' | 'pieces';
+export type Statut =
+    | { readonly type: 'en-attente' }
+    | { readonly type: 'en-cours'; readonly reparateur: string; readonly depuis: string }
+    | { readonly type: 'repare'; readonly constat: string; readonly poidsKg?: number;}
+    | { readonly type: 'non-reparable'; readonly constat: string; readonly conseil: Conseil; readonly poidsKg?: number;}
+    | {readonly type: 'a-revenir'; readonly constat: string; readonly piece: string;};
+
+export type TypeStatut = Statut['type'];
+
+export interface ObjetDepose {
+    readonly numero: string;
+    readonly atelier: Atelier;
+    readonly visiteur: string;
+    readonly objet: string;
+    readonly panne: string;
+    readonly arrivee: string;
+    readonly enLigne: boolean;
+    readonly statut: Statut;
+}
 
 // "V-07" : lettre de l'atelier, tiret, rang sur deux chiffres (RG-07).
 export function formaterNumero(lettre: string, rang: number): string {
@@ -55,23 +89,54 @@ export function formaterPoids(kg: number): string {
     return kg.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' kg';
 }
 
-// Le libellé d'un statut.
-export function libelleStatut(statut: {
-    type: string;
-    reparateur?: string;
-    piece?: string;
-}): string {
-    if (statut.type === 'en-attente') {
-        return 'En attente';
-    } else if (statut.type === 'en-cours') {
-        return `En cours (${statut.reparateur ?? '?'})`;
-    } else if (statut.type === 'repare') {
-        return 'Réparé';
-    } else if (statut.type === 'non-reparable') {
-        return 'Non réparable';
-    } else if (statut.type === 'a-revenir') {
-        return `À revenir avec une pièce (${statut.piece ?? '?'})`;
-    }
+export function verifierExhaustivite(valeur: never): never {
+    throw new Error(`Cas non traité : ${JSON.stringify(valeur)}`);
+}
 
-    return statut.type;
+// Le libellé d'un statut.
+export function libelleStatut(statut: Statut): string {
+    switch (statut.type) {
+        case 'en-attente':
+            return 'En attente';
+
+        case 'en-cours':
+            return `En cours (${statut.reparateur})`;
+
+        case 'repare':
+            return 'Réparé';
+
+        case 'non-reparable':
+            return 'Non réparable';
+
+        case 'a-revenir':
+            return `À revenir avec une pièce (${statut.piece})`;
+
+        default:
+            return verifierExhaustivite(statut);
+    }
+}
+
+const TRANSITIONS: Readonly<Record<TypeStatut, readonly TypeStatut[]>> = {
+    'en-attente': ['en-cours'],
+    'en-cours': ['en-attente', 'repare', 'non-reparable', 'a-revenir'],
+    repare: [],
+    'non-reparable': [],
+    'a-revenir': [],
+};
+export function transitionAutorisee(
+    de: TypeStatut,
+    vers: TypeStatut
+): boolean {
+    return TRANSITIONS[de].includes(vers);
+}
+export function estTermine(statut: Statut): boolean {
+    return TRANSITIONS[statut.type].length === 0;
+}
+
+export function poidsDe(objet: ObjetDepose): number | undefined {
+    const { statut } = objet;
+
+    return statut.type === 'repare' || statut.type === 'non-reparable'
+        ? statut.poidsKg
+        : undefined;
 }
