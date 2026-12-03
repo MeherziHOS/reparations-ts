@@ -1,0 +1,28 @@
+{
+    "compilerOptions": {
+        "target": "es2023",
+        "lib": ["ES2023", "DOM", "DOM.Iterable"],
+        "module": "esnext",
+        "moduleResolution": "bundler",
+        "types": ["vite/client"],
+        "jsx": "react-jsx",
+
+        /* Vérifications : le mode strict et deux options de plus */
+        "strict": true,
+        "noUncheckedIndexedAccess": true,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
+        "noFallthroughCasesInSwitch": true,
+
+        /* TypeScript vérifie, Vite construit : tsc ne produit aucun fichier */
+        "noEmit": true,
+        "verbatimModuleSyntax": true,
+        "erasableSyntaxOnly": true,
+        "moduleDetection": "force",
+        "skipLibCheck": true,
+
+        /* Migration progressive : les fichiers .js restants sont acceptés, sans être vérifiés */
+        "allowJs": true
+    },
+    "include": ["src"]
+}

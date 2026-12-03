@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>File d'attente – Espace bénévoles du Repair Café des Lilas</title>
+    </head>
+    <body>
+        <header>
+            <h1>Espace bénévoles</h1>
+            <p>Atelier du samedi 7 novembre 2026 · 15 h 40</p>
+        </header>
+        <main>
+            <form class="reglages" onsubmit="return false;">
+                <label for="atelier">Votre atelier</label>
+                <select id="atelier">
+                    <option value="electromenager">Petit électroménager</option>
+                    <option value="textiles">Vêtements et textiles</option>
+                    <option value="velos" selected>Vélos</option>
+                </select>
+                <label for="reparateur">Votre prénom et l’initiale de votre nom</label>
+                <input id="reparateur" value="Paul D." autocomplete="off" />
+            </form>
+            <p id="etat" role="status"></p>
+            <ul id="file" class="file"></ul>
+            <p id="bilan"></p>
+            <p><a href="./react.html">La même file en React</a></p>
+        </main>
+        <script type="module" src="/src/main.js"></script>
+    </body>
+</html>

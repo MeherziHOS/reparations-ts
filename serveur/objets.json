@@ -1,0 +1,190 @@
+[
+    {
+        "numero": "E-01",
+        "atelier": "electromenager",
+        "visiteur": "Ahmed B.",
+        "objet": "Grille-pain",
+        "panne": "Ne chauffe plus que d'un côté",
+        "arrivee": "14:05",
+        "enLigne": true,
+        "statut": {
+            "type": "repare",
+            "constat": "Résistance débranchée, cosse resserrée",
+            "poidsKg": 1.6
+        }
+    },
+    {
+        "numero": "E-02",
+        "atelier": "electromenager",
+        "visiteur": "Josette M.",
+        "objet": "Cafetière à filtre",
+        "panne": "Fuit par le dessous dès qu'on la remplit",
+        "arrivee": "14:12",
+        "enLigne": true,
+        "statut": { "type": "en-cours", "reparateur": "Bernard C.", "depuis": "15:20" }
+    },
+    {
+        "numero": "E-03",
+        "atelier": "electromenager",
+        "visiteur": "Yanis K.",
+        "objet": "Lampe de chevet",
+        "panne": "Grésille et clignote quand on touche le fil",
+        "arrivee": "14:40",
+        "enLigne": false,
+        "statut": { "type": "en-attente" }
+    },
+    {
+        "numero": "E-04",
+        "atelier": "electromenager",
+        "visiteur": "Gérard P.",
+        "objet": "Radio-réveil",
+        "panne": "Plus de son, l'affichage marche",
+        "arrivee": "15:02",
+        "enLigne": true,
+        "statut": { "type": "en-attente" }
+    },
+    {
+        "numero": "E-05",
+        "atelier": "electromenager",
+        "visiteur": "Marie-Christine D.",
+        "objet": "Sèche-cheveux",
+        "panne": "S'arrête au bout d'une minute, sent le chaud, puis redémarre tout seul",
+        "arrivee": "15:15",
+        "enLigne": false,
+        "statut": { "type": "en-attente" }
+    },
+    {
+        "numero": "E-06",
+        "atelier": "electromenager",
+        "visiteur": "Léa D.",
+        "objet": "Mixeur plongeant",
+        "panne": "Le bouton reste enfoncé",
+        "arrivee": "15:31",
+        "enLigne": false,
+        "statut": { "type": "en-attente" }
+    },
+    {
+        "numero": "T-01",
+        "atelier": "textiles",
+        "visiteur": "Fatou S.",
+        "objet": "Jean",
+        "panne": "Fermeture à glissière qui ne remonte plus",
+        "arrivee": "14:08",
+        "enLigne": true,
+        "statut": { "type": "repare", "constat": "Curseur changé", "poidsKg": 0.6 }
+    },
+    {
+        "numero": "T-02",
+        "atelier": "textiles",
+        "visiteur": "Lucien V.",
+        "objet": "Manteau",
+        "panne": "Doublure déchirée sous le bras",
+        "arrivee": "14:50",
+        "enLigne": false,
+        "statut": { "type": "en-cours", "reparateur": "Martine L.", "depuis": "15:10" }
+    },
+    {
+        "numero": "T-03",
+        "atelier": "textiles",
+        "visiteur": "Chloé T.",
+        "objet": "Sac à dos",
+        "panne": "Bretelle décousue",
+        "arrivee": "15:20",
+        "enLigne": "oui",
+        "statut": { "type": "en-attente" }
+    },
+    {
+        "numero": "V-01",
+        "atelier": "velos",
+        "visiteur": "Yanis K.",
+        "objet": "Vélo de ville",
+        "panne": "Le frein arrière frotte",
+        "arrivee": "14:02",
+        "enLigne": true,
+        "statut": { "type": "repare", "constat": "Étrier recentré, patins changés" }
+    },
+    {
+        "numero": "V-02",
+        "atelier": "velos",
+        "visiteur": "Hugo L.",
+        "objet": "VTT enfant",
+        "panne": "Chaîne qui saute",
+        "arrivee": "14:30",
+        "enLigne": false,
+        "statut": {
+            "type": "a-revenir",
+            "constat": "Chaîne usée et détendue",
+            "piece": "chaîne 6 vitesses"
+        }
+    },
+    {
+        "numero": "V-03",
+        "atelier": "velos",
+        "visiteur": "Sophie A.",
+        "objet": "Vélo pliant",
+        "panne": "Crevaison à l'avant",
+        "arrivee": "14:55",
+        "enLigne": false,
+        "statut": { "type": "en-cours", "reparateur": "Inès M.", "depuis": "15:25" }
+    },
+    {
+        "numero": "V-04",
+        "atelier": "velos",
+        "visiteur": "Jean-Baptiste N.",
+        "objet": "Vélo de course",
+        "panne": "Dérailleur qui ne passe plus les vitesses",
+        "arrivee": "15:10",
+        "enLigne": true,
+        "statut": { "type": "en-attente" }
+    },
+    {
+        "numero": "V-05",
+        "atelier": "velos",
+        "visiteur": "Nora E.",
+        "objet": "Vélo de ville",
+        "panne": "Éclairage avant qui ne s'allume plus",
+        "arrivee": "15:22",
+        "enLigne": false,
+        "statut": { "type": "en-attente" }
+    },
+    {
+        "numero": "V-06",
+        "atelier": "velos",
+        "visiteur": "Thomas G.",
+        "objet": "Vélo cargo",
+        "panne": "Grincement au pédalage",
+        "arrivee": "15:28",
+        "enLigne": false,
+        "statut": { "type": "en-attente" }
+    },
+    {
+        "numero": "V-07",
+        "atelier": "velos",
+        "visiteur": "Amina R.",
+        "objet": "Vélo enfant",
+        "panne": "Pneu arrière à plat",
+        "arrivee": "15:33",
+        "enLigne": true,
+        "statut": { "type": "en-attente" }
+    },
+    {
+        "numero": "V-08",
+        "atelier": "velos",
+        "visiteur": "Denis F.",
+        "objet": "Vélo électrique",
+        "panne": "La batterie ne charge plus",
+        "arrivee": "15:36",
+        "enLigne": false,
+        "statut": { "type": "en-attente" }
+    },
+    {
+        "numero": "V-09",
+        "atelier": "velos",
+        "visiteur": "Rose P.",
+        "objet": "Draisienne",
+        "panne": "Selle qui ne tient plus en hauteur",
+        "arrivee": "15:39",
+        "enLigne": false,
+        "statut": { "type": "en-attente" }
+    }
+]
