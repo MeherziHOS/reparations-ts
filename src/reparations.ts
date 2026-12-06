@@ -1,43 +1,6 @@
-// Fonctions du module des réparations (version JavaScript de départ).
-export type Atelier = 'electromenager' | 'textiles' | 'velos';
+import type { Atelier, ObjetDepose, Resultat, Statut, TypeStatut } from './types';
 
-export const LIBELLES_ATELIERS = {
-    electromenager: 'Petit électroménager',
-    textiles: 'Vêtements et textiles',
-    velos: 'Vélos',
-} as const satisfies Record<Atelier, string>;
-
-export const LETTRES = {
-    electromenager: 'E',
-    textiles: 'T',
-    velos: 'V',
-} as const satisfies Record<Atelier, string>;
-
-export type Conseil = 'dechetterie' | 'recyclerie' | 'pieces';
-export type Statut =
-    | { readonly type: 'en-attente' }
-    | { readonly type: 'en-cours'; readonly reparateur: string; readonly depuis: string }
-    | { readonly type: 'repare'; readonly constat: string; readonly poidsKg?: number }
-    | {
-          readonly type: 'non-reparable';
-          readonly constat: string;
-          readonly conseil: Conseil;
-          readonly poidsKg?: number;
-      }
-    | { readonly type: 'a-revenir'; readonly constat: string; readonly piece: string };
-
-export type TypeStatut = Statut['type'];
-
-export interface ObjetDepose {
-    readonly numero: string;
-    readonly atelier: Atelier;
-    readonly visiteur: string;
-    readonly objet: string;
-    readonly panne: string;
-    readonly arrivee: string;
-    readonly enLigne: boolean;
-    readonly statut: Statut;
-}
+import { echec, succes } from './resultat';
 
 // "V-07" : lettre de l'atelier, tiret, rang sur deux chiffres (RG-07).
 export function formaterNumero(lettre: string, rang: number): string {
@@ -132,17 +95,6 @@ export function poidsDe(objet: ObjetDepose): number | undefined {
     const { statut } = objet;
 
     return statut.type === 'repare' || statut.type === 'non-reparable' ? statut.poidsKg : undefined;
-}
-
-export type Resultat<T, E = string> =
-    { readonly ok: true; readonly valeur: T } | { readonly ok: false; readonly erreur: E };
-
-export function succes<T>(valeur: T): Resultat<T, never> {
-    return { ok: true, valeur };
-}
-
-export function echec<E>(erreur: E): Resultat<never, E> {
-    return { ok: false, erreur };
 }
 
 export type ErreurFile =

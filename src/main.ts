@@ -2,8 +2,9 @@
 import './style.css';
 import { chargerFile } from './api.js';
 import { afficherFile } from './affichage.js';
-import type { ObjetDepose } from './reparations';
-import { LIBELLES_ATELIERS, formaterPoids, poidsDe, bilan, totalKilos } from './reparations';
+import type { ObjetDepose } from './types';
+import { LIBELLES_ATELIERS } from './types';
+import { bilan, formaterPoids, poidsDe, totalKilos } from './reparations';
 
 const choixAtelier = document.querySelector('#atelier');
 const liste = document.querySelector('#file');

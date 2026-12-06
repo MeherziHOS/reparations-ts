@@ -1,5 +1,5 @@
 // Affichage de la file d'attente (version JavaScript de départ).
-import type { ObjetDepose } from './reparations';
+import type { ObjetDepose } from './types';
 import { libelleStatut, minutesEntre } from './reparations.js';
 
 // L'heure de l'atelier (figée, comme dans l'API locale).
