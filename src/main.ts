@@ -3,12 +3,7 @@ import './style.css';
 import { chargerFile } from './api.js';
 import { afficherFile } from './affichage.js';
 import type { ObjetDepose } from './reparations';
-import {
-    LIBELLES_ATELIERS,
-    formaterPoids,
-    poidsDe,
-    totalKilos
-} from './reparations';
+import { LIBELLES_ATELIERS, formaterPoids, poidsDe, bilan, totalKilos } from './reparations';
 
 const choixAtelier = document.querySelector('#atelier');
 const liste = document.querySelector('#file');
@@ -28,11 +23,7 @@ if (
 const actualiser = async (): Promise<void> => {
     const atelier = choixAtelier.value;
 
-    if (
-        atelier !== 'electromenager' &&
-        atelier !== 'textiles' &&
-        atelier !== 'velos'
-    ) {
+    if (atelier !== 'electromenager' && atelier !== 'textiles' && atelier !== 'velos') {
         return;
     }
 
@@ -43,15 +34,13 @@ const actualiser = async (): Promise<void> => {
 
     afficherFile(liste, file);
 
-    const attendent = file.filter(
-        (o) => o.statut.type === 'en-attente'
-    ).length;
+    const attendent = file.filter((o) => o.statut.type === 'en-attente').length;
 
-    zoneEtat.textContent =
-        `File d'attente – ${LIBELLES_ATELIERS[atelier]} : ${attendent} personne(s) attendent.`;
+    zoneEtat.textContent = `File d'attente – ${LIBELLES_ATELIERS[atelier]} : ${attendent} personne(s) attendent.`;
 
-    zoneBilan.textContent =
-        'Kilos évités : ' + formaterPoids(totalKilos(file.map(poidsDe)));
+    const comptes = bilan(file);
+
+    zoneBilan.textContent = `Réparés : ${comptes.repare} · à revenir : ${comptes['a-revenir']} · kilos évités : ${formaterPoids(totalKilos(file.map(poidsDe)))}`;
 };
 
 choixAtelier.addEventListener('change', () => {

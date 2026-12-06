@@ -7,19 +7,24 @@ export const LIBELLES_ATELIERS = {
     velos: 'Vélos',
 } as const satisfies Record<Atelier, string>;
 
-export const LETTRES= {
+export const LETTRES = {
     electromenager: 'E',
     textiles: 'T',
-    velos: 'V'
-}as const satisfies Record<Atelier, string>;
+    velos: 'V',
+} as const satisfies Record<Atelier, string>;
 
 export type Conseil = 'dechetterie' | 'recyclerie' | 'pieces';
 export type Statut =
     | { readonly type: 'en-attente' }
     | { readonly type: 'en-cours'; readonly reparateur: string; readonly depuis: string }
-    | { readonly type: 'repare'; readonly constat: string; readonly poidsKg?: number;}
-    | { readonly type: 'non-reparable'; readonly constat: string; readonly conseil: Conseil; readonly poidsKg?: number;}
-    | {readonly type: 'a-revenir'; readonly constat: string; readonly piece: string;};
+    | { readonly type: 'repare'; readonly constat: string; readonly poidsKg?: number }
+    | {
+          readonly type: 'non-reparable';
+          readonly constat: string;
+          readonly conseil: Conseil;
+          readonly poidsKg?: number;
+      }
+    | { readonly type: 'a-revenir'; readonly constat: string; readonly piece: string };
 
 export type TypeStatut = Statut['type'];
 
@@ -43,12 +48,7 @@ export function formaterNumero(lettre: string, rang: number): string {
 export function enMinutes(heure: string): number {
     const [h, m] = heure.split(':').map(Number);
 
-    if (
-        h === undefined ||
-        m === undefined ||
-        Number.isNaN(h) ||
-        Number.isNaN(m)
-    ) {
+    if (h === undefined || m === undefined || Number.isNaN(h) || Number.isNaN(m)) {
         throw new Error(`Heure invalide : ${heure}`);
     }
 
@@ -64,7 +64,7 @@ export function minutesEntre(debut: string, fin: string): number {
 export function attenteEstimee(
     personnes: number,
     reparateurs: number,
-    minutesParObjet = 20
+    minutesParObjet = 20,
 ): number {
     if (reparateurs <= 0) return 0;
 
@@ -72,9 +72,7 @@ export function attenteEstimee(
 }
 
 // Total des kilos évités.
-export function totalKilos(
-    poids: readonly (number | undefined)[]
-): number {
+export function totalKilos(poids: readonly (number | undefined)[]): number {
     let total = 0;
 
     for (const p of poids) {
@@ -123,10 +121,7 @@ const TRANSITIONS: Readonly<Record<TypeStatut, readonly TypeStatut[]>> = {
     'non-reparable': [],
     'a-revenir': [],
 };
-export function transitionAutorisee(
-    de: TypeStatut,
-    vers: TypeStatut
-): boolean {
+export function transitionAutorisee(de: TypeStatut, vers: TypeStatut): boolean {
     return TRANSITIONS[de].includes(vers);
 }
 export function estTermine(statut: Statut): boolean {
@@ -136,7 +131,129 @@ export function estTermine(statut: Statut): boolean {
 export function poidsDe(objet: ObjetDepose): number | undefined {
     const { statut } = objet;
 
-    return statut.type === 'repare' || statut.type === 'non-reparable'
-        ? statut.poidsKg
-        : undefined;
+    return statut.type === 'repare' || statut.type === 'non-reparable' ? statut.poidsKg : undefined;
+}
+
+export type Resultat<T, E = string> =
+    { readonly ok: true; readonly valeur: T } | { readonly ok: false; readonly erreur: E };
+
+export function succes<T>(valeur: T): Resultat<T, never> {
+    return { ok: true, valeur };
+}
+
+export function echec<E>(erreur: E): Resultat<never, E> {
+    return { ok: false, erreur };
+}
+
+export type ErreurFile =
+    | {
+          readonly code: 'introuvable';
+          readonly numero: string;
+      }
+    | {
+          readonly code: 'deja-en-cours';
+          readonly numero: string;
+      }
+    | {
+          readonly code: 'transition-interdite';
+          readonly de: TypeStatut;
+          readonly vers: TypeStatut;
+      };
+
+export function changerStatut(
+    objet: ObjetDepose,
+    statut: Statut,
+): Resultat<ObjetDepose, ErreurFile> {
+    if (!transitionAutorisee(objet.statut.type, statut.type)) {
+        return echec({
+            code: 'transition-interdite',
+            de: objet.statut.type,
+            vers: statut.type,
+        });
+    }
+
+    return succes({ ...objet, statut });
+}
+
+export function prendreEnCharge(
+    file: readonly ObjetDepose[],
+    numero: string,
+    reparateur: string,
+    heure: string,
+): Resultat<ObjetDepose[], ErreurFile> {
+    const objet = file.find((o) => o.numero === numero);
+    if (objet === undefined) {
+        return echec({ code: 'introuvable', numero });
+    }
+
+    const dejaEnCours = file.find(
+        (o) => o.statut.type === 'en-cours' && o.statut.reparateur === reparateur,
+    );
+
+    if (dejaEnCours !== undefined) {
+        return echec({
+            code: 'deja-en-cours',
+            numero: dejaEnCours.numero,
+        });
+    }
+
+    const resultat = changerStatut(objet, {
+        type: 'en-cours',
+        reparateur,
+        depuis: heure,
+    });
+
+    if (!resultat.ok) {
+        return resultat;
+    }
+
+    return succes(file.map((o) => (o.numero === numero ? resultat.valeur : o)));
+}
+
+export function grouperParAtelier(objets: readonly ObjetDepose[]): Record<Atelier, ObjetDepose[]> {
+    const groupes: Record<Atelier, ObjetDepose[]> = {
+        electromenager: [],
+        textiles: [],
+        velos: [],
+    };
+
+    for (const objet of objets) {
+        groupes[objet.atelier].push(objet);
+    }
+
+    return groupes;
+}
+
+export function premier<T>(liste: readonly T[]): T | undefined {
+    return liste[0];
+}
+
+export function trierPar<T>(liste: readonly T[], cle: (element: T) => string): T[] {
+    return [...liste].sort((a, b) => cle(a).localeCompare(cle(b), 'fr'));
+}
+
+export function compterPar<T, K extends string>(
+    liste: readonly T[],
+    cle: (element: T) => K,
+): Partial<Record<K, number>> {
+    const comptes: Partial<Record<K, number>> = {};
+
+    for (const element of liste) {
+        const k = cle(element);
+        comptes[k] = (comptes[k] ?? 0) + 1;
+    }
+
+    return comptes;
+}
+
+export function bilan(objets: readonly ObjetDepose[]): Record<TypeStatut, number> {
+    const comptes = compterPar(objets, (o) => o.statut.type);
+
+    return {
+        'en-attente': comptes['en-attente'] ?? 0,
+        'en-cours': comptes['en-cours'] ?? 0,
+        repare: comptes.repare ?? 0,
+        'non-reparable': comptes['non-reparable'] ?? 0,
+        'a-revenir': comptes['a-revenir'] ?? 0,
+    };
 }

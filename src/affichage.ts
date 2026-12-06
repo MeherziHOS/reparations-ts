@@ -6,7 +6,7 @@ import { libelleStatut, minutesEntre } from './reparations.js';
 export const HEURE_ATELIER = '15:40';
 
 // Une carte de la file : numéro, objet, visiteur, panne, statut.
-export function creerCarte(objet: ObjetDepose): HTMLLIElement{
+export function creerCarte(objet: ObjetDepose): HTMLLIElement {
     const carte = document.createElement('li');
     carte.className = 'carte';
     carte.dataset.numero = objet.numero;
@@ -44,9 +44,6 @@ export function creerCarte(objet: ObjetDepose): HTMLLIElement{
 }
 
 // Reconstruit la liste à partir des données.
-export function afficherFile(
-    liste: Element,
-    objets: readonly ObjetDepose[]
-): void {
+export function afficherFile(liste: Element, objets: readonly ObjetDepose[]): void {
     liste.replaceChildren(...objets.map(creerCarte));
 }
