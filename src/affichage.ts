@@ -2,6 +2,16 @@
 import type { ObjetDepose } from './types';
 import { libelleStatut, minutesEntre } from './reparations.js';
 
+export function element<T extends Element>(selecteur: string, sorte: new () => T): T {
+    const trouve = document.querySelector(selecteur);
+
+    if (!(trouve instanceof sorte)) {
+        throw new Error(`Élément introuvable ou d'une autre sorte : ${selecteur}`);
+    }
+
+    return trouve;
+}
+
 // L'heure de l'atelier (figée, comme dans l'API locale).
 export const HEURE_ATELIER = '15:40';
 
@@ -40,10 +50,22 @@ export function creerCarte(objet: ObjetDepose): HTMLLIElement {
         badge.textContent = '🌐 Demande en ligne';
         carte.append(badge);
     }
+    if (objet.statut.type === 'en-attente') {
+        const bouton = document.createElement('button');
+        bouton.type = 'button';
+        bouton.className = 'prendre';
+        bouton.textContent = 'Prendre en charge';
+        carte.append(bouton);
+    }
+
     return carte;
 }
 
 // Reconstruit la liste à partir des données.
-export function afficherFile(liste: Element, objets: readonly ObjetDepose[]): void {
+export function afficherFile(liste: HTMLUListElement, objets: readonly ObjetDepose[]): void {
     liste.replaceChildren(...objets.map(creerCarte));
+}
+export function annoncer(zone: HTMLElement, message: string, erreur = false): void {
+    zone.textContent = message;
+    zone.classList.toggle('erreur', erreur);
 }

@@ -19,10 +19,7 @@
         "verbatimModuleSyntax": true,
         "erasableSyntaxOnly": true,
         "moduleDetection": "force",
-        "skipLibCheck": true,
-
-        /* Migration progressive : les fichiers .js restants sont acceptés, sans être vérifiés */
-        "allowJs": true
+        "skipLibCheck": true
     },
     "include": ["src"]
 }
